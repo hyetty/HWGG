@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HW.GG | E-Sports Content Producer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #4c8cff;
+    --blue-dim: #2a5cc4;
+    --blue-light: rgba(76,140,255,0.12);
+    --dark: #080c14;
+    --dark2: #0e1420;
+    --dark3: #141a26;
+    --card: #111827;
+    --border: rgba(76,140,255,0.2);
+    --text: #e8eef8;
+    --muted: #7a8aaa;
+    --white: #ffffff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--dark); color: var(--text); overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--dark2); }
+  ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 3rem;
+    background: rgba(8,12,20,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Bebas Neue', cursive; font-size: 1.5rem; color: var(--blue); letter-spacing: 0.1em; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.82rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--blue); }
+
+  #hero {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    padding: 0 3rem; position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 70% 40%, rgba(76,140,255,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse 30% 30% at 20% 80%, rgba(76,140,255,0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(76,140,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(76,140,255,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse at center, black 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-content { position: relative; max-width: 900px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--blue-light); border: 1px solid var(--border); color: var(--blue);
+    font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em;
+    padding: 6px 16px; border-radius: 100px; margin-bottom: 1.5rem; text-transform: uppercase;
+  }
+  .hero-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .hero-name { font-family: 'Bebas Neue', cursive; font-size: clamp(4rem, 10vw, 9rem); line-height: 0.9; color: var(--white); letter-spacing: 0.02em; margin-bottom: 0.5rem; }
+  .hero-name span { color: var(--blue); }
+  .hero-role { font-size: 1.1rem; font-weight: 300; color: var(--muted); margin-bottom: 2rem; letter-spacing: 0.02em; line-height: 1.7; }
+  .hero-role strong { color: var(--text); font-weight: 500; }
+
+  section { padding: 6rem 3rem; max-width: 1100px; margin: 0 auto; }
+  .section-eyebrow { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--blue); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.8rem; }
+  .section-title { font-family: 'Bebas Neue', cursive; font-size: clamp(2.2rem, 5vw, 4rem); color: var(--white); letter-spacing: 0.02em; line-height: 1; margin-bottom: 1rem; }
+  .section-divider { width: 48px; height: 3px; background: var(--blue); margin-bottom: 3rem; border-radius: 2px; }
+
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+  .about-text { font-size: 1rem; line-height: 1.9; color: var(--muted); }
+  .about-text p { margin-bottom: 1.2rem; }
+  .about-text strong { color: var(--text); font-weight: 500; }
+  .skill-category { margin-bottom: 1.5rem; }
+  .skill-category-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin-bottom: 0.6rem; font-family: 'Space Mono', monospace; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-tag { background: var(--card); border: 1px solid var(--border); color: var(--text); font-size: 0.8rem; padding: 5px 14px; border-radius: 4px; }
+
+  .experience-list { display: flex; flex-direction: column; gap: 1.5rem; }
+  .exp-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 2rem; position: relative; overflow: hidden; transition: border-color 0.2s, transform 0.2s; }
+  .exp-card:hover { border-color: var(--blue); transform: translateX(4px); }
+  .exp-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--blue); border-radius: 2px 0 0 2px; }
+  .exp-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; flex-wrap: wrap; gap: 0.5rem; }
+  .exp-title { font-size: 1.1rem; font-weight: 700; color: var(--white); }
+  .exp-meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .exp-role { font-size: 0.75rem; background: var(--blue-light); color: var(--blue); padding: 3px 10px; border-radius: 4px; font-weight: 600; letter-spacing: 0.05em; }
+  .exp-period { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+  .exp-desc { font-size: 0.9rem; line-height: 1.7; color: var(--muted); margin-bottom: 1rem; }
+  .exp-desc strong { color: var(--blue); font-weight: 600; }
+  .exp-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .exp-tag { font-size: 0.75rem; padding: 4px 12px; border-radius: 4px; background: rgba(76,140,255,0.08); border: 1px solid rgba(76,140,255,0.2); color: var(--blue); font-weight: 500; }
+
+  .project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .project-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; transition: border-color 0.2s, transform 0.2s; position: relative; overflow: hidden; }
+  .project-card:hover { border-color: var(--blue); transform: translateY(-4px); }
+  .project-card.featured { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+  .project-card.featured::after { content: 'FEATURED'; position: absolute; top: 1rem; right: 1rem; font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.12em; background: var(--blue); color: #fff; padding: 3px 10px; border-radius: 3px; }
+  .project-num { font-family: 'Bebas Neue', cursive; font-size: 3rem; color: rgba(76,140,255,0.15); line-height: 1; margin-bottom: 0.5rem; }
+  .project-title { font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 0.6rem; line-height: 1.4; }
+  .project-desc { font-size: 0.87rem; line-height: 1.8; color: var(--muted); margin-bottom: 1.2rem; }
+  .project-desc strong { color: var(--text); font-weight: 600; }
+  .project-result { display: inline-flex; align-items: center; gap: 6px; background: rgba(76,140,255,0.1); border: 1px solid rgba(76,140,255,0.25); color: var(--blue); font-size: 0.8rem; font-weight: 700; padding: 6px 14px; border-radius: 6px; margin-bottom: 1rem; }
+  .project-result::before { content: '▲'; font-size: 0.65rem; }
+  .project-visual { background: var(--dark3); border-radius: 8px; border: 1px solid var(--border); height: 200px; display: flex; align-items: center; justify-content: center; }
+
+  .awards-grid { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 3rem; }
+  .award-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem 1.8rem; display: flex; align-items: center; gap: 1.2rem; transition: border-color 0.2s, transform 0.2s; }
+  .award-card:hover { border-color: var(--blue); transform: translateX(4px); }
+  .award-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .award-info { flex: 1; }
+  .award-name { font-size: 0.95rem; font-weight: 700; color: var(--white); margin-bottom: 0.2rem; }
+  .award-org { font-size: 0.78rem; color: var(--muted); }
+  .award-year { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--blue); flex-shrink: 0; }
+  .cert-section-label { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--blue); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1rem; }
+  .cert-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .cert-item { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1.2rem; }
+  .cert-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); flex-shrink: 0; }
+  .cert-name { font-size: 0.83rem; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .cert-date { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    #hero { padding: 0 1.5rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .project-grid { grid-template-columns: 1fr; }
+    .project-card.featured { grid-column: span 1; grid-template-columns: 1fr; }
+    .cert-list { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">HW.GG</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#awards">Awards</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero" style="padding: 0 3rem; max-width: none;">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Esports Content Producer</div>
+    <h1 class="hero-name">CONTENT<br><span>PRODUCER</span></h1>
+    <p class="hero-role">
+      기술적 이해도로 <strong>기획부터 현장까지 완성하는</strong><br>
+      E스포츠 콘텐츠 기획자, <strong>김혜원</strong>입니다.
+    </p>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="fade-up">
+    <div class="section-eyebrow">// 자기소개</div>
+    <h2 class="section-title">ABOUT ME</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="about-grid fade-up">
+    <div class="about-text">
+      <p>
+        데이터와 현장 경험을 기반으로 콘텐츠를 기획하고 실행하는
+        <strong>E스포츠 콘텐츠 기획자 김혜원</strong>입니다.
+        단순한 아이디어를 넘어, 트렌드 분석과 구조화된 기획을 통해 콘텐츠를 설계하고 실행합니다.
+      </p>
+      <p>
+        LCK 콘텐츠 제작, 동아리 리그 기획 및 운영, 오프라인 행사 기획 경험까지 —
+        <strong>기획부터 현장 운영까지 전 과정을 직접 수행</strong>하며 실무 흐름을 이해해왔습니다.
+      </p>
+      <p>
+        콘텐츠가 단순한 결과물이 아닌,
+        <strong>팬과 경험을 연결하는 과정</strong>이라고 생각합니다.
+        기획과 실행을 모두 책임질 수 있는 기획자로 성장하고 있습니다.
+      </p>
+    </div>
+    <div class="about-skills">
+      <div class="skill-category">
+        <div class="skill-category-label">Content</div>
+        <div class="skill-tags">
+          <span class="skill-tag">콘텐츠 기획</span>
+          <span class="skill-tag">프로젝트 기획</span>
+          <span class="skill-tag">행사 기획</span>
+          <span class="skill-tag">운영 기획</span>
+        </div>
+      </div>
+      <div class="skill-category">
+        <div class="skill-category-label">Data</div>
+        <div class="skill-tags">
+          <span class="skill-tag">자료 조사</span>
+          <span class="skill-tag">정보 구조화</span>
+          <span class="skill-tag">기획서 작성</span>
+          <span class="skill-tag">트렌드 분석</span>
+        </div>
+      </div>
+      <div class="skill-category">
+        <div class="skill-category-label">Soft Skills</div>
+        <div class="skill-tags">
+          <span class="skill-tag">커뮤니케이션</span>
+          <span class="skill-tag">협업</span>
+          <span class="skill-tag">문제 해결</span>
+          <span class="skill-tag">책임감</span>
+          <span class="skill-tag">현장 대응</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="fade-up">
+    <div class="section-eyebrow">// 경력 & 경험</div>
+    <h2 class="section-title">EXPERIENCE</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="experience-list">
+
+    <div class="exp-card fade-up">
+      <div class="exp-header">
+        <div class="exp-title">신촌연합 LCK 동아리 '15GG'</div>
+        <div class="exp-meta">
+          <span class="exp-role">부원</span>
+          <span class="exp-period">2024.05 ~</span>
+        </div>
+      </div>
+      <p class="exp-desc">
+        신촌 지역 연합 LCK 동아리에서 활동하며 <strong>e스포츠 전반에 대한 이해도</strong>를 높였습니다.
+        동아리 내 자체 리그(자낳대)에 참여하여 팀 구성, 밴픽 전략 수립, 경기 진행 및 중계 과정에 함께하며
+        <strong>e스포츠 대회의 운영 흐름과 구조</strong>를 실무적으로 경험했습니다.
+      </p>
+      <div class="exp-tags">
+        <span class="exp-tag">e스포츠 콘텐츠 이해</span>
+        <span class="exp-tag">경기 운영 프로세스</span>
+        <span class="exp-tag">협업 및 커뮤니케이션</span>
+      </div>
+    </div>
+
+    <div class="exp-card fade-up">
+      <div class="exp-header">
+        <div class="exp-title">인스타 트렌드 매거진 '핀페이지' LCK 콘텐츠 담당</div>
+        <div class="exp-meta">
+          <span class="exp-role">서포터즈 핀프렌즈</span>
+          <span class="exp-period">2025.08 ~ 2026.01</span>
+        </div>
+      </div>
+      <p class="exp-desc">
+        이슈 매거진 서포터즈 활동에서 <strong>LCK 파트를 담당</strong>하며,
+        주 2회 e스포츠 관련 콘텐츠를 기획하고 카드뉴스로 제작·발행했습니다.
+        트렌드 및 이슈를 분석하여 콘텐츠 주제를 선정하고,
+        <strong>기획부터 제작까지 전 과정을 주도적으로 수행</strong>했습니다.
+      </p>
+      <div class="exp-tags">
+        <span class="exp-tag">콘텐츠 기획 및 제작</span>
+        <span class="exp-tag">트렌드 분석</span>
+        <span class="exp-tag">자료 조사 및 정리</span>
+        <span class="exp-tag">기획 실행력</span>
+      </div>
+    </div>
+
+    <div class="exp-card fade-up">
+      <div class="exp-header">
+        <div class="exp-title">이화여자대학교 공과대학 학생회</div>
+        <div class="exp-meta">
+          <span class="exp-role">기획부</span>
+          <span class="exp-period">2021.03 ~ 2022.02</span>
+        </div>
+      </div>
+      <p class="exp-desc">
+        기획부로서 <strong>공과대학 축제 및 각종 행사 기획</strong>을 담당하고,
+        오프라인 행사의 전반적인 운영을 맡았습니다.
+        축제, OT, 캠페인 등 다양한 행사에서
+        <strong>기획안 작성부터 현장 운영 및 진행까지</strong> 수행하며 프로젝트를 완성했습니다.
+      </p>
+      <div class="exp-tags">
+        <span class="exp-tag">행사 기획 및 운영</span>
+        <span class="exp-tag">기획서 및 문서 작성</span>
+        <span class="exp-tag">현장 운영 및 대응</span>
+        <span class="exp-tag">문제 해결 능력</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="fade-up">
+    <div class="section-eyebrow">// 프로젝트 상세</div>
+    <h2 class="section-title">PROJECTS</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="project-grid">
+
+    <div class="project-card featured fade-up">
+      <div>
+        <div class="project-num">01</div>
+        <h3 class="project-title">동아리 내 자체 e스포츠 리그 기획 및 운영 프로젝트</h3>
+        <div class="project-result">리그 기획~운영 전 과정 주도적 수행</div>
+        <p class="project-desc">
+          매 시즌 진행하는 '자낳대'는 팀 구성부터, 실제 프로 리그처럼 밴픽 사이트를 활용해 밴픽부터 중계까지 진행합니다.<br><br>
+          리그 기획부터 운영까지 전 과정을 경험하며 <strong>e스포츠 대회 운영 흐름과 구조에 대한 이해도</strong>를 확보했습니다.
+        </p>
+        <div class="exp-tags">
+          <span class="exp-tag">e스포츠 대회 기획</span>
+          <span class="exp-tag">경기 운영</span>
+          <span class="exp-tag">협업</span>
+        </div>
+      </div>
+      <div class="project-visual">
+        <div style="text-align:center; padding: 1.5rem; width:100%;">
+          <div style="font-family:'Bebas Neue',cursive; font-size:2.6rem; color:var(--blue); line-height:1.1;">ESPORTS</div>
+          <div style="font-family:'Bebas Neue',cursive; font-size:2.6rem; color:var(--white); line-height:1.1; margin-bottom:1.2rem;">LEAGUE OPS</div>
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.72rem; padding:4px 10px; border:1px solid var(--border); border-radius:4px; color:var(--muted);">팀 구성</span>
+            <span style="font-size:0.72rem; padding:4px 10px; border:1px solid var(--blue); border-radius:4px; color:var(--blue);">밴픽</span>
+            <span style="font-size:0.72rem; padding:4px 10px; border:1px solid var(--border); border-radius:4px; color:var(--muted);">경기 진행</span>
+            <span style="font-size:0.72rem; padding:4px 10px; border:1px solid var(--border); border-radius:4px; color:var(--muted);">중계</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card fade-up">
+      <div class="project-num">02</div>
+      <h3 class="project-title">5년 아르바이트 경력으로 배운 커뮤니케이션 및 문제 대응 역량</h3>
+      <div class="project-result">고객 응대 매뉴얼 50가지 직접 작성·배포</div>
+      <p class="project-desc">
+        학원, PC방, 카페 등 변수가 많은 환경에서 근무하며 고객 응대 능력과
+        <strong>즉각적인 상황 대처 능력</strong>을 키웠습니다.
+        PC방 근무 당시 매뉴얼 부재로 인한 혼란을 해결하기 위해
+        고객 응대 매뉴얼 50가지를 직접 정리하여 배포했습니다.
+      </p>
+      <div class="exp-tags">
+        <span class="exp-tag">현장 대응</span>
+        <span class="exp-tag">문서화</span>
+        <span class="exp-tag">커뮤니케이션</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-up">
+      <div class="project-num">03</div>
+      <h3 class="project-title">각종 서포터즈를 통해 쌓은 문서화 능력</h3>
+      <div class="project-result">매달 카드뉴스 5개 기획·제작·발행</div>
+      <p class="project-desc">
+        식약처 온라인 시민감시단으로 활동하며 매달 5개의 기사를 카드뉴스로 정리하여 발행했습니다.
+        어려운 용어와 낮은 가독성의 기사를 카드뉴스로 전환하며
+        <strong>핵심을 구조화하는 문서 작성 능력</strong>과 기획 실행력을 높였습니다.
+      </p>
+      <div class="exp-tags">
+        <span class="exp-tag">콘텐츠 제작</span>
+        <span class="exp-tag">정보 구조화</span>
+        <span class="exp-tag">기획 실행력</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- AWARDS -->
+<section id="awards">
+  <div class="fade-up">
+    <div class="section-eyebrow">// 수상 & 자격증</div>
+    <h2 class="section-title">AWARDS & CERTS</h2>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="awards-grid fade-up">
+    <div class="award-card">
+      <span class="award-icon">🥈</span>
+      <div class="award-info">
+        <div class="award-name">캡스톤디자인 및 학생포트폴리오 경진대회 은상</div>
+        <div class="award-org">이화여자대학교</div>
+      </div>
+      <div class="award-year">2025</div>
+    </div>
+  </div>
+
+  <div class="fade-up" style="margin-bottom: 1rem;">
+    <div class="cert-section-label">// Certifications</div>
+  </div>
+  <div class="cert-list fade-up">
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">GAC (Google Analytics Certification)</div>
+        <div class="cert-date">Google · 2026.01</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">新 JLPT N3급</div>
+        <div class="cert-date">일본국제교육협회 · 2025.08</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">2종보통운전면허</div>
+        <div class="cert-date">경찰청 · 2023.06</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">ITQ 아래한글 A등급</div>
+        <div class="cert-date">한국생산성본부 · 2011.01</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">ITQ 인터넷 A등급</div>
+        <div class="cert-date">한국생산성본부 · 2011.01</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">ITQ 한글파워포인트(한쇼) A등급</div>
+        <div class="cert-date">한국생산성본부 · 2011.01</div>
+      </div>
+    </div>
+    <div class="cert-item">
+      <div class="cert-dot"></div>
+      <div>
+        <div class="cert-name">ITQ 한글엑셀(한셀) B등급</div>
+        <div class="cert-date">한국생산성본부 · 2011.01</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span style="color:var(--blue);">HW.GG</span> &nbsp;·&nbsp; Esports Content Producer Portfolio &nbsp;·&nbsp; 2026
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
